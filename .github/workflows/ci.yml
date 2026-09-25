@@ -65,10 +65,27 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
       - run: dotnet test server/FitnessCenter.slnx -c Release --collect:"XPlat Code Coverage" --results-directory TestResults --logger "trx;LogFileName=server.trx"
+      - run: dotnet tool restore
+      - run: dotnet reportgenerator -reports:TestResults/**/coverage.cobertura.xml -targetdir:TestResults/coverage-html -reporttypes:Html
       - run: npm ci
         working-directory: client
-      - run: npx ng test --watch=false --coverage
+      - run: npx ng test --watch=false --coverage --coverage-reporters=text-summary --coverage-reporters=html --coverage-reporters=cobertura --reporters=junit --reporters=default --output-file=../TestResults/client.junit.xml
         working-directory: client
+      - run: npm ci
+        working-directory: e2e
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - run: npx playwright test
+        working-directory: e2e
+      - name: Publish the test summary
+        if: always()
+        run: |
+          {
+            echo "## Отчёты тестирования"
+            echo "- API: TestResults/server.trx и TestResults/coverage-html/index.html"
+            echo "- Клиент: TestResults/client.junit.xml и client/coverage/index.html"
+            echo "- Сценарий пользователя: e2e/playwright-report/index.html и e2e/test-results/e2e.junit.xml"
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -76,6 +93,8 @@ jobs:
           path: |
             TestResults/**
             client/coverage/**
+            e2e/playwright-report/**
+            e2e/test-results/**
 
   build:
     name: build
