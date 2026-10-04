@@ -1,0 +1,53 @@
+<section class="auth-shell">
+  <aside class="auth-banner">
+    <h2>В зал по записи</h2>
+    <p>
+      Выберите занятие на доске, войдите и закрепите место. Сотрудник отмечает, кто реально пришёл.
+    </p>
+  </aside>
+
+  <div class="form">
+    <h2>Вход</h2>
+    <p>Войдите, чтобы записаться или открыть раздел сотрудника.</p>
+    <p class="hint">
+      Клиенты: anna@fitness.local. Тренеры: anna.sokolova@fitness.local,
+      igor.pavlov@fitness.local. Сотрудник: olga@fitness.local. Пароль demo123.
+    </p>
+
+    @if (message()) {
+      <p class="message" role="alert">{{ message() }}</p>
+    }
+
+    <form (ngSubmit)="submit()">
+      <label for="email">Электронная почта</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        autocomplete="username"
+        [ngModel]="email()"
+        (ngModelChange)="email.set($event)"
+        required
+      />
+
+      <label for="password">Пароль</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        [ngModel]="password()"
+        (ngModelChange)="password.set($event)"
+        required
+      />
+
+      <button type="submit" [disabled]="busy()">Войти</button>
+    </form>
+
+    <p>
+      <a [routerLink]="['/register']" [queryParams]="{ returnUrl: returnUrl }"
+        >Зарегистрироваться</a
+      >
+    </p>
+  </div>
+</section>
