@@ -1,0 +1,24 @@
+<section class="form">
+  <h2>Профиль</h2>
+
+  @if (!session.token()) {
+    <p>Профиль доступен после входа.</p>
+    <a class="session-link" routerLink="/login">Войти</a>
+  } @else {
+    <p class="hint">Сейчас вы вошли как {{ session.clientName() }}.</p>
+    @if (message()) {
+      <p class="message" role="status">{{ message() }}</p>
+    }
+    <form (ngSubmit)="save()">
+      <label for="profile-name">Имя</label>
+      <input
+        id="profile-name"
+        name="name"
+        [ngModel]="name()"
+        (ngModelChange)="name.set($event)"
+        required
+      />
+      <button type="submit">Сохранить</button>
+    </form>
+  }
+</section>
