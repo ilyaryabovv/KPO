@@ -1,0 +1,195 @@
+<section>
+  <div class="page-head">
+    <h2>Расписание</h2>
+  </div>
+
+  <div class="view-tabs" role="tablist" aria-label="Режим расписания">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="view() === 'list'"
+      [class.active]="view() === 'list'"
+      (click)="setView('list')"
+    >
+      Список
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="view() === 'week'"
+      [class.active]="view() === 'week'"
+      (click)="setView('week')"
+    >
+      Неделя
+    </button>
+  </div>
+
+  <form class="filters" (ngSubmit)="apply()">
+    <label>
+      Направление
+      <select
+        [ngModel]="directionId()"
+        (ngModelChange)="directionId.set($event)"
+        name="directionId"
+      >
+        <option value="">Все</option>
+        @for (item of directions(); track item.id) {
+          <option [value]="item.id">{{ item.title }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      Тренер
+      <select [ngModel]="trainerId()" (ngModelChange)="trainerId.set($event)" name="trainerId">
+        <option value="">Все</option>
+        @for (item of trainers(); track item.id) {
+          <option [value]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    </label>
+    <label class="check">
+      <input
+        type="checkbox"
+        [ngModel]="freeOnly()"
+        (ngModelChange)="freeOnly.set($event)"
+        name="freeOnly"
+      />
+      Только со свободными местами
+    </label>
+    <div class="filter-actions">
+      <button type="submit">Показать</button>
+      @if (hasFilters()) {
+        <button type="button" class="ghost" (click)="clear()">Сбросить</button>
+      }
+    </div>
+  </form>
+
+  @if (failed()) {
+    <p class="message" role="alert">Не удалось загрузить расписание. Запустите API и MongoDB.</p>
+  } @else if (entries(); as items) {
+    @if (view() === 'week') {
+      <div class="week-toolbar">
+        <button type="button" class="ghost" (click)="shiftWeek(-1)" [disabled]="!canGoPrevWeek()">
+          ←
+        </button>
+        <p>{{ weekTitle() }}</p>
+        <button type="button" class="ghost" (click)="shiftWeek(1)">→</button>
+      </div>
+
+      <div class="week-board">
+        @for (day of weekDays(); track day.key) {
+          <section class="week-day" [class.today]="day.isToday" [class.past-day]="day.isPastDay">
+            <header>
+              <p class="week-day-name">{{ day.label }}</p>
+              <p class="week-day-date">{{ day.dateLabel }}</p>
+            </header>
+            @if (day.slots.length === 0) {
+              <p class="week-empty">Нет слотов</p>
+            } @else {
+              <ul>
+                @for (item of day.slots; track item.slotId) {
+                  <li
+                    class="week-slot"
+                    [class.past]="isPast(item)"
+                    [class.booked]="isBooked(item.slotId)"
+                  >
+                    <a [routerLink]="['/slots', item.slotId]">
+                      <span class="week-slot-time">{{ item.time }}</span>
+                      <strong>{{ item.title }}</strong>
+                      <span class="week-slot-meta">{{ item.trainer }}</span>
+                      @if (isBooked(item.slotId)) {
+                        <span class="chip booked-chip">Вы записаны</span>
+                      }
+                      @if (isPast(item)) {
+                        <span class="chip past-chip">Прошло</span>
+                      } @else {
+                        <span class="week-slot-meta"
+                          >{{ item.freeSeats }}/{{ item.capacity }} мест</span
+                        >
+                      }
+                    </a>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
+      </div>
+    } @else {
+      @if (upcoming().length === 0 && pastWeek().length === 0) {
+        <p>Под выбранные фильтры занятий нет.</p>
+        <a routerLink="/directions">Смотреть направления</a>
+      } @else {
+        @if (upcoming().length === 0) {
+          <p>Ближайших занятий пока нет.</p>
+        } @else {
+          <ul class="board">
+            @for (item of upcoming(); track item.slotId) {
+              <li
+                class="slot-board"
+                [class.booked]="isBooked(item.slotId)"
+                [attr.data-direction]="item.directionId"
+              >
+                <div>
+                  <p class="slot-time">{{ item.time }}</p>
+                  <p class="slot-date">{{ item.date }}</p>
+                </div>
+                <div class="slot-copy">
+                  <div class="slot-tags">
+                    <p class="chip">{{ item.level || 'Занятие' }}</p>
+                    @if (isBooked(item.slotId)) {
+                      <p class="chip booked-chip">Вы записаны</p>
+                    }
+                  </div>
+                  <h3>{{ item.title }}</h3>
+                  <p class="slot-preview">{{ item.description }}</p>
+                  <p class="slot-meta">
+                    <a [routerLink]="['/directions', item.directionId]">{{ item.direction }}</a>
+                    ·
+                    <a [routerLink]="['/trainers', item.trainerId]">{{ item.trainer }}</a>
+                    · {{ item.hall }} · {{ item.durationMinutes }} мин
+                  </p>
+                  <p class="slot-seats" [class.tight]="item.freeSeats <= 2">
+                    Свободно {{ item.freeSeats }} из {{ item.capacity }}
+                  </p>
+                </div>
+                <a [routerLink]="['/slots', item.slotId]">Открыть</a>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (pastWeek().length > 0) {
+          <div class="page-head past-head">
+            <h3>Прошедшие за неделю</h3>
+          </div>
+          <ul class="board past-board">
+            @for (item of pastWeek(); track item.slotId) {
+              <li class="slot-board past" [attr.data-direction]="item.directionId">
+                <div>
+                  <p class="slot-time">{{ item.time }}</p>
+                  <p class="slot-date">{{ item.date }}</p>
+                </div>
+                <div class="slot-copy">
+                  <div class="slot-tags">
+                    <p class="chip past-chip">Прошло</p>
+                    @if (isBooked(item.slotId)) {
+                      <p class="chip booked-chip">Вы были записаны</p>
+                    }
+                  </div>
+                  <h3>{{ item.title }}</h3>
+                  <p class="slot-meta">
+                    {{ item.direction }} · {{ item.trainer }} · {{ item.hall }}
+                  </p>
+                </div>
+                <a [routerLink]="['/slots', item.slotId]">Карточка</a>
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+  } @else {
+    <p>Загрузка расписания…</p>
+  }
+</section>
