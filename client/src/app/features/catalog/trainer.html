@@ -1,0 +1,44 @@
+<section class="workout">
+  <a class="back-link" routerLink="/trainers">← Все тренеры</a>
+
+  @if (failed()) {
+    <p class="message" role="alert">Не удалось открыть тренера.</p>
+  } @else if (missing()) {
+    <p class="message" role="alert">Такого тренера нет.</p>
+  } @else if (page(); as item) {
+    <article class="hero-card trainer-hero">
+      <img [src]="item.imageUrl" [alt]="item.name" width="480" height="480" />
+      <div class="media-copy">
+        <p class="chip">{{ item.roleTitle }}</p>
+        <h2>{{ item.name }}</h2>
+        <p class="lede">{{ item.bio }}</p>
+        <a [routerLink]="['/']" [queryParams]="{ trainerId: item.id }">Его занятия в расписании</a>
+      </div>
+    </article>
+
+    <div class="page-head">
+      <h3>Ближайшие занятия</h3>
+    </div>
+    @if (item.upcoming.length === 0) {
+      <p>Пока нет слотов у этого тренера.</p>
+    } @else {
+      <ul class="board">
+        @for (slot of item.upcoming; track slot.slotId) {
+          <li class="slot-board">
+            <div>
+              <p class="slot-time">{{ slot.time }}</p>
+              <p class="slot-date">{{ slot.date }}</p>
+            </div>
+            <div class="slot-copy">
+              <h3>{{ slot.title }}</h3>
+              <p class="slot-seats">Свободно {{ slot.freeSeats }} из {{ slot.capacity }}</p>
+            </div>
+            <a [routerLink]="['/slots', slot.slotId]">Открыть</a>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <p>Загрузка…</p>
+  }
+</section>

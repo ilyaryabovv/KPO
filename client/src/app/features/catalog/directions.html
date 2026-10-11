@@ -1,0 +1,25 @@
+<section>
+  <div class="page-head">
+    <h2>Направления</h2>
+  </div>
+
+  @if (failed()) {
+    <p class="message" role="alert">Не удалось загрузить направления.</p>
+  } @else if (items(); as list) {
+    <ul class="media-grid">
+      @for (item of list; track item.id) {
+        <li class="media-card">
+          <img [src]="item.imageUrl" [alt]="item.title" width="640" height="360" />
+          <div class="media-copy">
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.summary }}</p>
+            <p class="slot-meta">Ближайших слотов: {{ item.upcomingSlots }}</p>
+            <a [routerLink]="['/directions', item.id]">Открыть направление</a>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>Загрузка…</p>
+  }
+</section>
