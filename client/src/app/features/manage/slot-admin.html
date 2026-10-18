@@ -1,0 +1,86 @@
+<section>
+  <div class="page-head">
+    <h2>Слоты</h2>
+  </div>
+  @if (session.role() !== 'trainer') {
+    <p>Раздел тренера. Войдите как anna.sokolova@fitness.local.</p>
+    <a class="session-link" routerLink="/login">Войти</a>
+  } @else {
+    @if (message()) {
+      <p class="message" role="status">{{ message() }}</p>
+    }
+    <form class="form" (ngSubmit)="save()">
+      <label for="slot-workout">Тренировка</label>
+      <select
+        id="slot-workout"
+        name="workoutId"
+        [ngModel]="workoutId()"
+        (ngModelChange)="workoutId.set($event)"
+      >
+        @for (item of workouts(); track item.id) {
+          <option [value]="item.id">{{ item.title }}</option>
+        }
+      </select>
+      <label for="slot-date">Дата</label>
+      <input
+        id="slot-date"
+        name="date"
+        placeholder="30.11.2026"
+        [ngModel]="date()"
+        (ngModelChange)="date.set($event)"
+        required
+      />
+      <label for="slot-time">Время</label>
+      <input
+        id="slot-time"
+        name="time"
+        placeholder="19:00"
+        [ngModel]="time()"
+        (ngModelChange)="time.set($event)"
+        required
+      />
+      <label for="slot-capacity">Мест</label>
+      <input
+        id="slot-capacity"
+        name="capacity"
+        type="number"
+        [ngModel]="capacity()"
+        (ngModelChange)="capacity.set($event)"
+        required
+      />
+      <div class="filter-actions">
+        <button type="submit">{{ editId() ? 'Сохранить слот' : 'Добавить слот' }}</button>
+        @if (editId()) {
+          <button type="button" class="ghost" (click)="cancelEdit()">Отмена</button>
+        }
+      </div>
+    </form>
+    <ul class="board">
+      @for (item of slots(); track item.slotId) {
+        <li class="slot-board">
+          <div>
+            <p class="slot-time">{{ item.time }}</p>
+            <p class="slot-date">{{ item.date }}</p>
+          </div>
+          <div class="slot-copy">
+            <h3>{{ item.title }}</h3>
+            <p class="slot-seats" [class.tight]="item.freeSeats <= 2">
+              Свободно {{ item.freeSeats }} из {{ item.capacity }}
+            </p>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="icon-btn" (click)="edit(item)" aria-label="Изменить">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.04a1 1 0 0 0 0-1.41l-2.51-2.51a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 2-1.66z"
+                />
+              </svg>
+            </button>
+            <button type="button" class="ghost" (click)="remove(item.slotId)">Удалить</button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
