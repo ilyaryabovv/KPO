@@ -1,0 +1,20 @@
+<section>
+  <div class="page-head">
+    <h2>Клиенты</h2>
+  </div>
+  @if (session.role() !== 'staff') {
+    <p>Раздел сотрудника. Войдите как olga@fitness.local.</p>
+    <a class="session-link" routerLink="/login">Войти</a>
+  } @else if (items().length === 0) {
+    <p>Клиентов пока нет.</p>
+  } @else {
+    <ul class="cards">
+      @for (item of items(); track item.id) {
+        <li class="card">
+          <h3>{{ item.name }}</h3>
+          <p class="slot-meta">{{ item.email }}</p>
+        </li>
+      }
+    </ul>
+  }
+</section>
