@@ -1,0 +1,76 @@
+<section>
+  <div class="page-head">
+    <h2>Посещения</h2>
+  </div>
+  @if (session.role() !== 'staff') {
+    <p>Раздел сотрудника. Войдите как olga@fitness.local.</p>
+    <a class="session-link" routerLink="/login">Войти</a>
+  } @else if (failed()) {
+    <p class="message" role="alert">Не удалось загрузить доску посещений.</p>
+  } @else if (board().length === 0) {
+    <p>За неделю нет слотов с записями — отмечать некого.</p>
+  } @else {
+    <div class="day-strip" role="tablist" aria-label="День занятия">
+      @for (date of days(); track date) {
+        <button
+          type="button"
+          role="tab"
+          [class.active]="selectedDate() === date"
+          [attr.aria-selected]="selectedDate() === date"
+          (click)="chooseDay(date)"
+        >
+          {{ date }}
+        </button>
+      }
+    </div>
+
+    <ul class="visit-slot-grid">
+      @for (item of daySlots(); track item.slotId) {
+        <li>
+          <button
+            type="button"
+            class="visit-slot-card"
+            [class.active]="slotId() === item.slotId"
+            [class.done]="item.visited >= item.booked"
+            (click)="chooseSlot(item.slotId)"
+          >
+            <span class="week-slot-time">{{ item.time }}</span>
+            <strong>{{ item.title }}</strong>
+            <span class="week-slot-meta">{{ item.direction }} · {{ item.trainer }}</span>
+            <span class="week-slot-meta"
+              >Отмечено {{ item.visited }} из {{ item.booked }}</span
+            >
+          </button>
+        </li>
+      }
+    </ul>
+
+    @if (message()) {
+      <p class="message" role="status">{{ message() }}</p>
+    }
+
+    @if (selectedSlot(); as slot) {
+      <div class="page-head past-head">
+        <h3>{{ slot.time }} · {{ slot.title }}</h3>
+        <p class="slot-meta">{{ markedCount() }} / {{ visits().length }}</p>
+      </div>
+    }
+
+    @if (visits().length === 0) {
+      <p>На это занятие пока никто не записан.</p>
+    } @else {
+      <ul class="cards">
+        @for (item of visits(); track item.clientId) {
+          <li class="card">
+            <h3>{{ item.clientName }}</h3>
+            @if (item.visited) {
+              <p class="seats-chip">Посещение отмечено</p>
+            } @else {
+              <button type="button" (click)="mark(item.clientId)">Отметить посещение</button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>
