@@ -1,0 +1,65 @@
+<section>
+  <div class="page-head">
+    <h2>Статистика</h2>
+  </div>
+  @if (session.role() !== 'staff') {
+    <p>Раздел сотрудника. Войдите как olga@fitness.local.</p>
+    <a class="session-link" routerLink="/login">Войти</a>
+  } @else if (rows().length === 0) {
+    <p>Тренировок пока нет.</p>
+  } @else {
+    <div class="stat-summary">
+      <div>
+        <p class="slot-meta">Посещений</p>
+        <p class="slot-time">{{ totalVisits() }}</p>
+      </div>
+      <div>
+        <p class="slot-meta">Записей</p>
+        <p class="slot-time">{{ totalBookings() }}</p>
+      </div>
+      <div>
+        <p class="slot-meta">Явка</p>
+        <p class="slot-time">{{ rate() }}%</p>
+      </div>
+    </div>
+
+    <div class="day-strip" role="tablist" aria-label="Направление">
+      <button
+        type="button"
+        role="tab"
+        [class.active]="direction() === ''"
+        [attr.aria-selected]="direction() === ''"
+        (click)="setDirection('')"
+      >
+        Все
+      </button>
+      @for (item of directions(); track item) {
+        <button
+          type="button"
+          role="tab"
+          [class.active]="direction() === item"
+          [attr.aria-selected]="direction() === item"
+          (click)="setDirection(item)"
+        >
+          {{ item }}
+        </button>
+      }
+    </div>
+
+    <ul class="cards">
+      @for (row of visible(); track row.title) {
+        <li class="card">
+          <p class="chip">{{ row.direction || 'Без направления' }}</p>
+          <h3>{{ row.title }}</h3>
+          <p class="slot-time">{{ row.visits }}</p>
+          <p class="slot-meta">
+            посещений из {{ row.bookings }} записей · явка {{ rateOf(row) }}%
+          </p>
+          <div class="stat-bar" aria-hidden="true">
+            <span [style.width.%]="rateOf(row)"></span>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
