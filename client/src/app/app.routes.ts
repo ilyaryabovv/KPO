@@ -1,14 +1,34 @@
 import { Routes } from '@angular/router';
-import { BookingsPage } from './bookings';
-import { LoginPage } from './login';
-import { RegisterPage } from './register';
-import { SchedulePage } from './schedule';
-import { SlotPage } from './slot';
+import { BookingsPage } from './features/bookings/bookings';
+import { SlotPage } from './features/bookings/slot';
+import { DirectionsPage } from './features/catalog/directions';
+import { DirectionDetailPage } from './features/catalog/direction';
+import { TrainersPage } from './features/catalog/trainers';
+import { TrainerDetailPage } from './features/catalog/trainer';
+import { LoginPage } from './features/auth/login';
+import { RegisterPage } from './features/auth/register';
+import { ClientsPage } from './features/manage/clients';
+import { SlotAdminPage } from './features/manage/slot-admin';
+import { StatisticsPage } from './features/manage/statistics';
+import { VisitsPage } from './features/manage/visits';
+import { WorkoutsPage } from './features/manage/workouts';
+import { ProfilePage } from './features/profile/profile';
+import { SchedulePage } from './features/schedule/schedule';
 
 export const routes: Routes = [
   { path: '', component: SchedulePage },
+  { path: 'directions', component: DirectionsPage },
+  { path: 'directions/:id', component: DirectionDetailPage },
+  { path: 'trainers', component: TrainersPage },
+  { path: 'trainers/:id', component: TrainerDetailPage },
   { path: 'slots/:id', component: SlotPage },
   { path: 'bookings', component: BookingsPage },
   { path: 'login', component: LoginPage },
   { path: 'register', component: RegisterPage },
+  { path: 'profile', component: ProfilePage },
+  { path: 'manage/workouts', component: WorkoutsPage },
+  { path: 'manage/slots', component: SlotAdminPage },
+  { path: 'manage/clients', component: ClientsPage },
+  { path: 'manage/visits', component: VisitsPage },
+  { path: 'manage/statistics', component: StatisticsPage },
 ];
