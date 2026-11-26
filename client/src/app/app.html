@@ -1,5 +1,23 @@
-<main>
-  <h1>{{ title() }}</h1>
-  <p>Расписание тренировок, запись на занятия и учёт посещений.</p>
-</main>
-<router-outlet />
+<div class="layout">
+  <header class="top">
+    <div class="brand">
+      <h1>Фитнес-центр</h1>
+      <p>Вход по JWT, данные в MongoDB fitness.</p>
+    </div>
+    <nav>
+      <a routerLink="/">Расписание</a>
+      <a routerLink="/bookings">Мои записи</a>
+    </nav>
+    <div class="session">
+      @if (session.clientName(); as name) {
+        <span>{{ name }}</span>
+        <button type="button" (click)="session.leave()">Выйти</button>
+      } @else {
+        <a routerLink="/login">Войти</a>
+      }
+    </div>
+  </header>
+  <main>
+    <router-outlet />
+  </main>
+</div>

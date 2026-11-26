@@ -1,7 +1,22 @@
 services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - fitness-mongo:/data/db
   api:
     build:
       context: .
       dockerfile: server/FitnessCenter.Api/Dockerfile
+    environment:
+      Mongo__Mode: mongo
+      Mongo__ConnectionString: mongodb://mongo:27017
+      Mongo__Database: fitness
     ports:
       - "8080:8080"
+    depends_on:
+      - mongo
+
+volumes:
+  fitness-mongo:

@@ -1,0 +1,26 @@
+<section>
+  <h2>Расписание</h2>
+  <p>Занятие можно открыть без входа. Запись начинается уже с карточки тренировки.</p>
+
+  @if (failed()) {
+    <p class="message" role="alert">Не удалось загрузить расписание. Запустите API и MongoDB.</p>
+  } @else if (entries(); as items) {
+    @if (items.length === 0) {
+      <p>Занятий пока нет.</p>
+    } @else {
+      <ul class="cards">
+        @for (item of items; track item.slotId) {
+          <li class="card">
+            <p class="when">{{ item.date }} · {{ item.time }}</p>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.trainer }} · {{ item.hall }}</p>
+            <p>Свободно мест: {{ item.freeSeats }} из {{ item.capacity }}</p>
+            <a [routerLink]="['/slots', item.slotId]">Открыть тренировку</a>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <p>Загрузка…</p>
+  }
+</section>
