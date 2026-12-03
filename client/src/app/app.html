@@ -1,5 +1,39 @@
-<main>
-  <h1>{{ title() }}</h1>
-  <p>Расписание тренировок, запись на занятия и учёт посещений.</p>
-</main>
-<router-outlet />
+<div class="layout">
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <h1>Фитнес-центр</h1>
+    </div>
+    <nav>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        >Расписание</a
+      >
+      <a routerLink="/directions" routerLinkActive="active">Направления</a>
+      <a routerLink="/trainers" routerLinkActive="active">Тренеры</a>
+      @if (session.role() === 'trainer') {
+        <a routerLink="/manage/workouts" routerLinkActive="active">Тренировки</a>
+        <a routerLink="/manage/slots" routerLinkActive="active">Слоты</a>
+      } @else if (session.role() === 'staff') {
+        <a routerLink="/manage/clients" routerLinkActive="active">Клиенты</a>
+        <a routerLink="/manage/visits" routerLinkActive="active">Посещения</a>
+        <a routerLink="/manage/statistics" routerLinkActive="active">Статистика</a>
+      } @else if (session.token()) {
+        <a routerLink="/bookings" routerLinkActive="active">Мои записи</a>
+      }
+      @if (session.token()) {
+        <a routerLink="/profile" routerLinkActive="active">Профиль</a>
+      }
+    </nav>
+    <div class="session">
+      @if (session.clientName(); as name) {
+        <span>{{ name }}</span>
+        <button type="button" (click)="session.leave()">Выйти</button>
+      } @else {
+        <a class="session-link" routerLink="/login">Войти</a>
+      }
+    </div>
+  </header>
+  <main>
+    <router-outlet />
+  </main>
+</div>

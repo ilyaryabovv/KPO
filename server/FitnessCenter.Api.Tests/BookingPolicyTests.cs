@@ -1,4 +1,5 @@
-using FitnessCenter.Api.Booking;
+using FitnessCenter.Api.Models;
+using FitnessCenter.Api.Services;
 
 namespace FitnessCenter.Api.Tests;
 
@@ -15,7 +16,9 @@ public class BookingPolicyTests
         Assert.Equal(BookingError.None, decision.Error);
         Assert.NotNull(decision.Slot);
         Assert.Equal(1, decision.Slot.FreeSeats);
-        Assert.Equal(new ClientBooking("morning-yoga", "client-1"), decision.Created);
+        Assert.NotNull(decision.Created);
+        Assert.Equal("morning-yoga", decision.Created.SlotId);
+        Assert.Equal("client-1", decision.Created.ClientId);
     }
 
     [Fact]
@@ -44,7 +47,7 @@ public class BookingPolicyTests
     [Fact]
     public void Rejects_booking_when_no_seats_remain()
     {
-        var full = Slot with { FreeSeats = 0 };
+        var full = new TimeSlot(Slot.Id, 0);
 
         var decision = BookingPolicy.TryBook(full, "client-1", []);
 

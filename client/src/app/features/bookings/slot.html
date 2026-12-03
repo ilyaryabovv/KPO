@@ -1,0 +1,70 @@
+<section class="workout">
+  <a class="back-link" routerLink="/">← К расписанию</a>
+
+  @if (failed()) {
+    <p class="message" role="alert">Не удалось открыть тренировку.</p>
+  } @else if (missing()) {
+    <p class="message" role="alert">Такого занятия в расписании нет.</p>
+  } @else if (entry(); as item) {
+    <article class="workout-panel rich">
+      @if (item.imageUrl) {
+        <img
+          class="workout-cover"
+          [src]="item.imageUrl"
+          [alt]="item.title"
+          width="960"
+          height="420"
+        />
+      }
+      <p class="when">{{ item.date }} · {{ item.time }} · {{ item.durationMinutes }} мин</p>
+      <p class="chip">{{ item.level || 'Занятие' }}</p>
+      <h2>{{ item.title }}</h2>
+      <p class="lede">{{ item.description }}</p>
+      <dl class="facts">
+        <div>
+          <dt>Тренер</dt>
+          <dd>
+            <a [routerLink]="['/trainers', item.trainerId]">{{ item.trainer }}</a>
+          </dd>
+        </div>
+        <div>
+          <dt>Направление</dt>
+          <dd>
+            <a [routerLink]="['/directions', item.directionId]">{{
+              item.direction || item.directionId
+            }}</a>
+          </dd>
+        </div>
+        <div>
+          <dt>Зал</dt>
+          <dd>{{ item.hall }}</dd>
+        </div>
+        <div>
+          <dt>Для кого</dt>
+          <dd>{{ item.audience }}</dd>
+        </div>
+        <div>
+          <dt>С собой</dt>
+          <dd>{{ item.gear }}</dd>
+        </div>
+      </dl>
+      <p class="seats-chip" [class.tight]="item.freeSeats <= 2">
+        Мест: {{ item.freeSeats }} / {{ item.capacity }}
+      </p>
+
+      @if (message()) {
+        <p class="message" role="alert">{{ message() }}</p>
+      }
+
+      @if (session.role() === 'staff') {
+        <p class="slot-meta">Запись на занятие доступна только клиентам.</p>
+      } @else {
+        <button type="button" (click)="book()" [disabled]="busy() || item.freeSeats === 0">
+          {{ session.token() ? 'Записаться' : 'Войти и записаться' }}
+        </button>
+      }
+    </article>
+  } @else {
+    <p>Загрузка…</p>
+  }
+</section>

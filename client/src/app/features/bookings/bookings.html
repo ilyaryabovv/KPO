@@ -1,0 +1,35 @@
+<section>
+  <div class="page-head">
+    <h2>Мои записи</h2>
+  </div>
+
+  @if (!session.clientId()) {
+    <p>Список записей доступен после входа.</p>
+    <a class="session-link" routerLink="/login">Войти</a>
+  } @else if (failed()) {
+    <p class="message" role="alert">Не удалось загрузить записи.</p>
+  } @else if (bookings(); as items) {
+    @if (message()) {
+      <p class="message" role="status">{{ message() }}</p>
+    }
+    @if (items.length === 0) {
+      <p>Записей пока нет.</p>
+      <a routerLink="/">Открыть расписание</a>
+    } @else {
+      <ul class="cards">
+        @for (item of items; track item.slotId) {
+          <li class="card">
+            <p class="when">{{ item.date }} · {{ item.time }}</p>
+            <h3>{{ item.title }}</h3>
+            <p class="slot-meta">{{ item.trainer }} · {{ item.hall }}</p>
+            <button type="button" class="ghost" (click)="cancel(item.slotId)">
+              Отменить запись
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <p>Загрузка…</p>
+  }
+</section>

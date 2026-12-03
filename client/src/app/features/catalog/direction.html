@@ -1,0 +1,63 @@
+<section class="workout">
+  <a class="back-link" routerLink="/directions">← Все направления</a>
+
+  @if (failed()) {
+    <p class="message" role="alert">Не удалось открыть направление.</p>
+  } @else if (missing()) {
+    <p class="message" role="alert">Такого направления нет.</p>
+  } @else if (page(); as item) {
+    <article class="hero-card">
+      <img [src]="item.imageUrl" [alt]="item.title" width="960" height="540" />
+      <div class="media-copy">
+        <h2>{{ item.title }}</h2>
+        <p class="lede">{{ item.summary }}</p>
+        <a [routerLink]="['/']" [queryParams]="{ directionId: item.id }">Слоты этого направления</a>
+      </div>
+    </article>
+
+    <div class="page-head">
+      <h3>Что входит</h3>
+    </div>
+    <ul class="cards">
+      @for (workout of item.workouts; track workout.id) {
+        <li class="card">
+          <p class="chip">{{ workout.level }}</p>
+          <h3>{{ workout.title }}</h3>
+          <p>{{ workout.description }}</p>
+          <p class="slot-meta">Для кого: {{ workout.audience }}</p>
+          <p class="slot-meta">С собой: {{ workout.gear }}</p>
+          <p class="slot-meta">
+            <a [routerLink]="['/trainers', workout.trainerId]">{{ workout.trainer }}</a>
+            · {{ workout.durationMinutes }} мин
+          </p>
+        </li>
+      }
+    </ul>
+
+    <div class="page-head">
+      <h3>Ближайшие слоты</h3>
+    </div>
+    @if (item.upcoming.length === 0) {
+      <p>Пока нет слотов. Загляните в общее расписание позже.</p>
+    } @else {
+      <ul class="board">
+        @for (slot of item.upcoming; track slot.slotId) {
+          <li class="slot-board">
+            <div>
+              <p class="slot-time">{{ slot.time }}</p>
+              <p class="slot-date">{{ slot.date }}</p>
+            </div>
+            <div class="slot-copy">
+              <h3>{{ slot.title }}</h3>
+              <p class="slot-meta">{{ slot.trainer }}</p>
+              <p class="slot-seats">Свободно {{ slot.freeSeats }} из {{ slot.capacity }}</p>
+            </div>
+            <a [routerLink]="['/slots', slot.slotId]">Открыть</a>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <p>Загрузка…</p>
+  }
+</section>

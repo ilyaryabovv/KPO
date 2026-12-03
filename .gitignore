@@ -2,6 +2,9 @@ bin/
 obj/
 out/
 TestResults/
+e2e/playwright-report/
+e2e/test-results/
+e2e/blob-report/
 artifacts/
 
 node_modules/
@@ -16,3 +19,7 @@ coverage/
 
 *.log
 npm-debug.log*
+
+лаб4.docx
+лаб5.docx
+лаб6.docx

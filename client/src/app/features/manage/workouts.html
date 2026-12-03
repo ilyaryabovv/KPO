@@ -1,0 +1,116 @@
+<section>
+  <div class="page-head">
+    <h2>Тренировки</h2>
+  </div>
+  @if (session.role() !== 'trainer') {
+    <p>Раздел тренера. Войдите как anna.sokolova@fitness.local.</p>
+    <a class="session-link" routerLink="/login">Войти</a>
+  } @else {
+    @if (message()) {
+      <p class="message" role="status">{{ message() }}</p>
+    }
+    <form class="form" (ngSubmit)="save()">
+      <label for="workout-title">Название</label>
+      <input
+        id="workout-title"
+        name="title"
+        [ngModel]="title()"
+        (ngModelChange)="title.set($event)"
+        required
+      />
+      <label for="workout-description">Описание</label>
+      <textarea
+        id="workout-description"
+        name="description"
+        rows="3"
+        [ngModel]="description()"
+        (ngModelChange)="description.set($event)"
+      ></textarea>
+      <label for="workout-direction">Направление</label>
+      <select
+        id="workout-direction"
+        name="directionId"
+        [ngModel]="directionId()"
+        (ngModelChange)="applyDirection($event)"
+        required
+      >
+        @for (item of directions(); track item.id) {
+          <option [value]="item.id">{{ item.title }}</option>
+        }
+      </select>
+      <label for="workout-hall">Зал</label>
+      <select
+        id="workout-hall"
+        name="hall"
+        [ngModel]="hall()"
+        (ngModelChange)="hall.set($event)"
+        required
+      >
+        @for (item of halls; track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select>
+      <label for="workout-duration">Длительность, мин</label>
+      <input
+        id="workout-duration"
+        name="duration"
+        type="number"
+        [ngModel]="duration()"
+        (ngModelChange)="duration.set($event)"
+        required
+      />
+      <label for="workout-level">Уровень</label>
+      <input
+        id="workout-level"
+        name="level"
+        [ngModel]="level()"
+        (ngModelChange)="level.set($event)"
+      />
+      <label for="workout-audience">Для кого</label>
+      <textarea
+        id="workout-audience"
+        name="audience"
+        rows="2"
+        [ngModel]="audience()"
+        (ngModelChange)="audience.set($event)"
+      ></textarea>
+      <label for="workout-gear">С собой</label>
+      <textarea
+        id="workout-gear"
+        name="gear"
+        rows="2"
+        [ngModel]="gear()"
+        (ngModelChange)="gear.set($event)"
+      ></textarea>
+      <div class="filter-actions">
+        <button type="submit">{{ editId() ? 'Сохранить' : 'Добавить тренировку' }}</button>
+        @if (editId()) {
+          <button type="button" class="ghost" (click)="cancelEdit()">Отмена</button>
+        }
+      </div>
+    </form>
+    <ul class="cards">
+      @for (item of items(); track item.id) {
+        <li class="card">
+          <p class="chip">{{ item.level || 'Занятие' }}</p>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.description }}</p>
+          <p class="slot-meta">{{ item.hall }} · {{ item.durationMinutes }} мин</p>
+          <p class="slot-meta">Для кого: {{ item.audience }}</p>
+          <p class="slot-meta">С собой: {{ item.gear }}</p>
+          <div class="row-actions">
+            <button type="button" class="icon-btn" (click)="edit(item)" aria-label="Изменить">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm17.71-10.04a1 1 0 0 0 0-1.41l-2.51-2.51a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 2-1.66z"
+                />
+              </svg>
+            </button>
+            <button type="button" class="ghost" (click)="remove(item.id)">Удалить</button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

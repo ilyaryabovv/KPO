@@ -1,0 +1,26 @@
+<section>
+  <div class="page-head">
+    <h2>Тренеры</h2>
+  </div>
+
+  @if (failed()) {
+    <p class="message" role="alert">Не удалось загрузить тренеров.</p>
+  } @else if (items(); as list) {
+    <ul class="media-grid trainers">
+      @for (item of list; track item.id) {
+        <li class="media-card trainer-card">
+          <img [src]="item.imageUrl" [alt]="item.name" width="480" height="480" />
+          <div class="media-copy">
+            <h3>{{ item.name }}</h3>
+            <p class="chip">{{ item.roleTitle }}</p>
+            <p>{{ item.bio }}</p>
+            <p class="slot-meta">Ближайших слотов: {{ item.upcomingSlots }}</p>
+            <a [routerLink]="['/trainers', item.id]">Открыть профиль</a>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>Загрузка…</p>
+  }
+</section>

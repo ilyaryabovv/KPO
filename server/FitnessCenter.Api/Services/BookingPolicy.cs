@@ -1,4 +1,6 @@
-namespace FitnessCenter.Api.Booking;
+using FitnessCenter.Api.Models;
+
+namespace FitnessCenter.Api.Services;
 
 public static class BookingPolicy
 {
@@ -25,7 +27,7 @@ public static class BookingPolicy
             return Reject(BookingError.NoFreeSeats, slot);
         }
 
-        var updated = slot with { FreeSeats = slot.FreeSeats - 1 };
+        var updated = new TimeSlot(slot.Id, slot.FreeSeats - 1);
         return new BookingDecision(true, BookingError.None, updated, new ClientBooking(slot.Id, clientId));
     }
 
