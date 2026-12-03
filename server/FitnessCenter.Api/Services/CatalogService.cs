@@ -1,5 +1,5 @@
-using FitnessCenter.Api.Repositories.Interfaces;
 using FitnessCenter.Api.Dto.Catalog;
+using FitnessCenter.Api.Repositories.Interfaces;
 
 namespace FitnessCenter.Api.Services;
 

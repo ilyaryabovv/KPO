@@ -374,7 +374,9 @@ textarea {
 
 .visit-slot-card.active {
   border-color: var(--ink);
-  box-shadow: 0 0 0 1px rgba(18, 20, 22, 0.2), var(--shadow);
+  box-shadow:
+    0 0 0 1px rgba(18, 20, 22, 0.2),
+    var(--shadow);
 }
 
 .visit-slot-card.done {
@@ -477,7 +479,9 @@ textarea {
 
 .week-day.today {
   border-color: var(--pulse);
-  box-shadow: 0 0 0 1px rgba(226, 59, 46, 0.25), var(--shadow);
+  box-shadow:
+    0 0 0 1px rgba(226, 59, 46, 0.25),
+    var(--shadow);
 }
 
 .week-day.past-day {

@@ -1,8 +1,8 @@
 using System.Text;
 using System.Text.Json.Serialization;
 using FitnessCenter.Api.Controllers;
-using FitnessCenter.Api.Repositories;
 using FitnessCenter.Api.Infrastructure;
+using FitnessCenter.Api.Repositories;
 using FitnessCenter.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;

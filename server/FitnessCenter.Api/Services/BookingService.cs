@@ -1,7 +1,7 @@
 using System.Security.Claims;
-using FitnessCenter.Api.Repositories.Interfaces;
 using FitnessCenter.Api.Dto.Booking;
 using FitnessCenter.Api.Models;
+using FitnessCenter.Api.Repositories.Interfaces;
 
 namespace FitnessCenter.Api.Services;
 

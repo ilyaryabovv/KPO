@@ -52,9 +52,7 @@
           <p class="chip">{{ row.direction || 'Без направления' }}</p>
           <h3>{{ row.title }}</h3>
           <p class="slot-time">{{ row.visits }}</p>
-          <p class="slot-meta">
-            посещений из {{ row.bookings }} записей · явка {{ rateOf(row) }}%
-          </p>
+          <p class="slot-meta">посещений из {{ row.bookings }} записей · явка {{ rateOf(row) }}%</p>
           <div class="stat-bar" aria-hidden="true">
             <span [style.width.%]="rateOf(row)"></span>
           </div>

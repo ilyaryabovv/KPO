@@ -1,7 +1,7 @@
-using FitnessCenter.Api.Repositories.Interfaces;
 using FitnessCenter.Api.Dto.Auth;
 using FitnessCenter.Api.Infrastructure;
 using FitnessCenter.Api.Models;
+using FitnessCenter.Api.Repositories.Interfaces;
 
 namespace FitnessCenter.Api.Services;
 

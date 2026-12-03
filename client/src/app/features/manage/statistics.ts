@@ -18,7 +18,13 @@ export class StatisticsPage {
   readonly direction = signal('');
 
   readonly directions = computed(() =>
-    [...new Set(this.rows().map((row) => row.direction).filter(Boolean))].sort(),
+    [
+      ...new Set(
+        this.rows()
+          .map((row) => row.direction)
+          .filter(Boolean),
+      ),
+    ].sort(),
   );
 
   readonly visible = computed(() => {
@@ -27,9 +33,7 @@ export class StatisticsPage {
     return selected ? rows.filter((row) => row.direction === selected) : rows;
   });
 
-  readonly totalVisits = computed(() =>
-    this.visible().reduce((sum, row) => sum + row.visits, 0),
-  );
+  readonly totalVisits = computed(() => this.visible().reduce((sum, row) => sum + row.visits, 0));
 
   readonly totalBookings = computed(() =>
     this.visible().reduce((sum, row) => sum + row.bookings, 0),
