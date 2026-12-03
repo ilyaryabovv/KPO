@@ -4,9 +4,9 @@ test.describe.configure({ mode: 'serial' });
 
 test('guest opens the schedule and a workout card', async ({ page }) => {
   await page.goto('/');
-  const card = page.locator('.card', { hasText: 'Утренняя йога' });
+  const card = page.locator('ul.board').first().locator('.slot-board', { hasText: 'Утренняя йога' });
   await expect(card).toBeVisible();
-  await card.getByRole('link', { name: 'Открыть тренировку' }).click();
+  await card.getByRole('link', { name: 'Открыть' }).click();
   await expect(page.getByRole('heading', { name: 'Утренняя йога' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Войти и записаться' })).toBeVisible();
 });
@@ -27,13 +27,24 @@ test('client books and cancels morning yoga', async ({ page }) => {
   await expect(page.getByText('Анна Котова')).toBeVisible();
 
   await page.goto('/slots/morning-yoga');
+  const when = await page.locator('article .when').innerText();
+  const dateTime = when.split(' · ').slice(0, 2).join(' · ');
+  const booked = () => page.locator('.card', { hasText: dateTime });
+
+  await page.goto('/bookings');
+  if (await booked().count()) {
+    await booked().getByRole('button', { name: 'Отменить запись' }).click();
+    await expect(booked()).toHaveCount(0);
+  }
+
+  await page.goto('/slots/morning-yoga');
   await page.getByRole('button', { name: 'Записаться' }).click();
   await expect(page).toHaveURL(/\/bookings$/);
-  await expect(page.getByRole('heading', { name: 'Утренняя йога' })).toBeVisible();
+  await expect(booked().getByRole('heading', { name: 'Утренняя йога' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Отменить запись' }).click();
+  await booked().getByRole('button', { name: 'Отменить запись' }).click();
   await expect(page.getByText('Запись отменена, место снова свободно.')).toBeVisible();
-  await expect(page.getByText('Записей пока нет.')).toBeVisible();
+  await expect(booked()).toHaveCount(0);
 });
 
 test('registration signs the new client in', async ({ page }) => {
